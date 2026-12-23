@@ -1,0 +1,14 @@
+{
+  "appId": "com.tailremote.android",
+  "appName": "TailRemote",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true,
+    "allowNavigation": ["*"]
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#09090b"
+  }
+}
