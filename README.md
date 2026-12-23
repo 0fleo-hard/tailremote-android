@@ -5,10 +5,10 @@ Cliente Android para [TailRemote 2.x](https://github.com/LewisOrton/tailremote),
 > **Estado: en pruebas de accesibilidad**
 >
 > Esta aplicación se encuentra actualmente en fase de pruebas de accesibilidad.
-> Todavía no se ha completado la revisión final del código. Una vez que se le pase
-> revista al código y se confirme que todo está en perfecto estado, se solucionarán
-> los ajustes de accesibilidad y cualquier incidencia detectada y se publicará una
-> versión corregida.
+> Se ha aplicado una primera revisión de código y accesibilidad (foco visible,
+> contraste, `aria-live`, zoom permitido, `prefers-reduced-motion` y corrección
+> del token al escanear QR), pero el estado sigue en pruebas hasta confirmar que
+> todo está en perfecto estado y resolver cualquier incidencia detectada.
 
 ## Qué incluye
 

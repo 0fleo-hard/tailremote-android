@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState, useCallback } from 'react'
 import { cleanToken, normalizeTailRemoteUrl, parseQrPayload } from './lib/url.js'
 
 const STORAGE_KEY = 'tailremote_android_devices'
@@ -85,16 +85,18 @@ export default function App() {
     }
   }
 
+  const handleQrDetected = useCallback(payload => {
+    setQrOpen(false)
+    setAddress(payload)
+    setError('')
+    connect(payload, '')
+  }, [])
+
   if (qrOpen) {
     return (
       <QrScanner
         onClose={() => setQrOpen(false)}
-        onDetected={payload => {
-          setQrOpen(false)
-          setAddress(payload)
-          setError('')
-          connect(payload)
-        }}
+        onDetected={handleQrDetected}
         onError={msg => {
           setQrOpen(false)
           setAddress('')
@@ -161,9 +163,9 @@ export default function App() {
             </button>
           </div>
 
-          {error && <p className="error" role="alert">{error}</p>}
+          {error && <p className="error" role="alert" aria-live="assertive">{error}</p>}
 
-          <button className="link-btn" type="button" onClick={() => setManualOpen(v => !v)}>
+          <button className="link-btn" type="button" aria-expanded={manualOpen} onClick={() => setManualOpen(v => !v)}>
             {manualOpen ? 'Ocultar campos IP y token' : '¿Tienes la IP y el token? Escríbelos aquí'}
           </button>
 
@@ -233,7 +235,7 @@ export default function App() {
         </section>
 
         <section className="card help">
-          <button className="section-head clickable" type="button" onClick={() => setHelpOpen(v => !v)}>
+          <button className="section-head clickable" type="button" aria-expanded={helpOpen} onClick={() => setHelpOpen(v => !v)}>
             <h2>¿Cómo se conecta?</h2>
             <span className="chevron">{helpOpen ? '−' : '+'}</span>
           </button>
@@ -259,6 +261,8 @@ function QrScanner({ onClose, onDetected, onError }) {
   const [status, setStatus] = useState('Apunta al código QR de TailRemote')
   const [fatal, setFatal] = useState('')
   const torchRef = useRef(false)
+  const onDetectedRef = useRef(onDetected)
+  onDetectedRef.current = onDetected
 
   useEffect(() => {
     let cancelled = false
@@ -309,7 +313,7 @@ function QrScanner({ onClose, onDetected, onError }) {
             const payload = parseQrPayload(code.data)
             try {
               normalizeTailRemoteUrl(payload)
-              onDetected(payload)
+              onDetectedRef.current(payload)
             } catch {
               setStatus('El QR no parece ser de TailRemote. Intenta de nuevo.')
             }
@@ -331,7 +335,7 @@ function QrScanner({ onClose, onDetected, onError }) {
       cancelAnimationFrame(raf)
       stream?.getTracks().forEach(t => t.stop())
     }
-  }, [onDetected])
+  }, [])
 
   async function toggleTorch() {
     const track = videoRef.current?.srcObject?.getVideoTracks?.()[0]
@@ -348,7 +352,7 @@ function QrScanner({ onClose, onDetected, onError }) {
 
   return (
     <div className="scanner">
-      <video ref={videoRef} className="scanner-video" playsInline muted autoPlay />
+      <video ref={videoRef} className="scanner-video" playsInline muted autoPlay aria-label="Vista de la cámara para escanear el código QR" />
       <div className="scanner-mask">
         <div className="scanner-frame"><div className="scanner-line" /></div>
       </div>
@@ -360,14 +364,14 @@ function QrScanner({ onClose, onDetected, onError }) {
       <div className="scanner-bottom">
         {fatal ? (
           <>
-            <p className="scanner-error">{fatal}</p>
-            <button className="btn btn-secondary full" type="button" onClick={onError.bind(null, fatal)}>
+            <p className="scanner-error" role="alert" aria-live="assertive">{fatal}</p>
+            <button className="btn btn-secondary full" type="button" onClick={() => onError(fatal)}>
               Volver
             </button>
           </>
         ) : (
           <>
-            <p className="scanner-status">{status}</p>
+            <p className="scanner-status" role="status" aria-live="polite">{status}</p>
             {torchAvailable && (
               <button className="btn btn-secondary" type="button" onClick={toggleTorch}>
                 {torchOn ? 'Apagar linterna' : 'Encender linterna'}
